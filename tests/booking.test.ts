@@ -1,14 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { addDays, nextWeekday, todayInManila } from "@/lib/dates";
 import { createDemoState } from "@/lib/demo-data";
-import { availableDemoSlots, isDemoState, validateDemoBooking } from "@/services/demo-booking";
+import { availableDemoSlots, isDemoState, makeDemoConsultation, validateDemoBooking } from "@/services/demo-booking";
 import type { BookingInput } from "@/types/domain";
-import { accountDemoStorage } from "@/services/demo-storage";
+import { accountDemoStorage, clearLegacyDemoRecords } from "@/services/demo-storage";
 
 const valid: BookingInput = {
   facultyId: "sofia-reyes",
   date: "2026-10-21",
-  time: "09:00",
+  time: "10:00",
   title: "Research methodology review",
   concern: "I would like to discuss how to measure the accuracy of our sensor prototype.",
   mode: "Face-to-face",
@@ -38,13 +38,13 @@ describe("local demonstration booking rules", () => {
     expect(validateDemoBooking(valid, [])).toBeNull();
   });
   it("rejects a participant conflict across different faculty", () => {
-    const { consultations } = createDemoState("2026-10-20");
+    const consultations = [makeDemoConsultation(valid)];
     expect(validateDemoBooking({ ...valid, facultyId: "miguel-santos", time: "10:00" }, consultations)).toContain("already have");
     expect(availableDemoSlots(valid.date, consultations)).not.toContain("10:00");
     expect(availableDemoSlots(valid.date, consultations)).toContain("10:30");
   });
   it("allows cancelled appointments to release a slot", () => {
-    const { consultations } = createDemoState("2026-10-20");
+    const consultations = [makeDemoConsultation(valid)];
     consultations[0].status = "Cancelled";
     expect(validateDemoBooking({ ...valid, time: "10:00" }, consultations)).toBeNull();
   });
@@ -68,27 +68,37 @@ describe("local demonstration booking rules", () => {
 });
 
 describe("saved demo data", () => {
-  it("isolates two accounts on one browser and leaves unowned legacy records untouched", () => {
-    const records = new Map([["payoneer.demo.v1", "legacy"]]);
+  it("clears shared and account-scoped legacy data while preserving new practice records and sessions", () => {
+    const records = new Map([["payoneer.demo.v1", "legacy"], ["payoneer.demo.v1:old-id", "legacy"], ["session", "keep"]]);
     const storage = {
+      get length() { return records.size; },
+      key: (index: number) => Array.from(records.keys())[index] ?? null,
+      removeItem: (key: string) => { records.delete(key); },
       getItem: (key: string) => records.get(key) ?? null,
       setItem: (key: string, value: string) => { records.set(key, value); },
     };
     const alice = accountDemoStorage(storage, "alice");
     const bob = accountDemoStorage(storage, "bob");
     expect(alice.read()).toBeNull();
-    const first = createDemoState("2026-11-01");
+    const first = createDemoState("Alice");
     alice.save(first);
     expect(bob.read()).toBeNull();
-    bob.save(createDemoState("2026-11-20"));
+    bob.save(createDemoState("Bob"));
+    clearLegacyDemoRecords(storage);
     expect(JSON.parse(alice.read()!)).toEqual(first);
-    expect(records.get("payoneer.demo.v1")).toBe("legacy");
+    expect(JSON.parse(bob.read()!).profile.name).toBe("Bob");
+    expect(records.has("payoneer.demo.v1")).toBe(false);
+    expect(records.has("payoneer.demo.v1:old-id")).toBe(false);
+    expect(records.get("session")).toBe("keep");
   });
   it("accepts the seed and rejects malformed or unknown records", () => {
-    const state = createDemoState("2026-10-20");
+    const state = createDemoState("Test account");
+    expect(state.consultations).toEqual([]);
+    expect(state.tasks).toEqual([]);
+    expect(state.profile).toEqual({ name: "Test account", program: "", year: "" });
     expect(isDemoState(state)).toBe(true);
     expect(isDemoState({ ...state, version: 2 })).toBe(false);
     expect(isDemoState({ ...state, tasks: [{ id: "broken" }] })).toBe(false);
-    expect(isDemoState({ ...state, consultations: [{ ...state.consultations[0], facultyId: "missing" }] })).toBe(false);
+    expect(isDemoState({ ...state, consultations: [{ ...makeDemoConsultation(valid), facultyId: "missing" }] })).toBe(false);
   });
 });

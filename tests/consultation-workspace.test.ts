@@ -8,7 +8,7 @@ import { defaultSlides } from "@/lib/carousel";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/components/demo-provider", () => ({
-  useDemo: () => ({ ready: true, state: createDemoState("2026-11-26"), toggleTask: vi.fn() }),
+  useDemo: () => ({ ready: true, state: createDemoState("Test account"), toggleTask: vi.fn() }),
 }));
 vi.mock("@/components/appearance-provider", () => ({
   useAppearance: () => ({ slides: defaultSlides }), useMediaSource: (image: string) => image,

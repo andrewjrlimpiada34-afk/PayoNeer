@@ -42,7 +42,7 @@ npm start
 
 Open **My consultations** on desktop or **Appointments** on mobile. Faculty, advisers and professors can publish future 30-minute slots. Students and researchers can choose a time, describe their concern and track the decision. A pending request holds the slot. Approval confirms it and a decline releases it. Participants can use **Refresh bookings** to see another account's changes.
 
-The overview, sample faculty directory, tasks, discussions and sample consultation details use fictional data. Browser-local practice records use `payoneer.demo.v1:<account-id>`. Earlier records under the shared key have no owner and are left untouched. Practice records stay on the device and should contain sample information only.
+The overview, sample faculty directory, tasks, discussions and sample consultation details use fictional data. The practice workspace starts with your account name and empty records. When you open the workspace, it clears old PayoNeer demo records from that browser and stores new practice records under `payoneer.demo.v2:<account-id>`. Practice records stay on the device and should contain sample information only.
 
 ## Backend configuration
 

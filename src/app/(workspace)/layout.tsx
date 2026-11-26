@@ -8,5 +8,5 @@ export const dynamic = "force-dynamic";
 
 export default async function WorkspaceLayout({ children }: { children: ReactNode }) {
   const account = await requireWorkspaceAccount();
-  return <DemoProvider key={account.id} accountId={account.id}><AppearanceProvider configured><AppShell>{children}</AppShell></AppearanceProvider></DemoProvider>;
+  return <DemoProvider key={account.id} accountId={account.id} displayName={account.displayName}><AppearanceProvider configured><AppShell>{children}</AppShell></AppearanceProvider></DemoProvider>;
 }

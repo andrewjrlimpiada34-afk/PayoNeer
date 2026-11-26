@@ -3,10 +3,9 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { BookingInput, DemoState } from "@/types/domain";
 import { createDemoState } from "@/lib/demo-data";
-import { todayInManila } from "@/lib/dates";
 import { isDemoState, makeDemoConsultation, validateDemoBooking } from "@/services/demo-booking";
+import { accountDemoStorage, clearLegacyDemoRecords } from "@/services/demo-storage";
 
-import { accountDemoStorage } from "@/services/demo-storage";
 type DemoContextValue = {
   state: DemoState;
   ready: boolean;
@@ -20,15 +19,16 @@ type DemoContextValue = {
 };
 const DemoContext = createContext<DemoContextValue | null>(null);
 
-export function DemoProvider({ accountId, children }: { accountId: string; children: ReactNode }) {
-  const [state, setState] = useState<DemoState>(() => createDemoState("2026-10-20"));
+export function DemoProvider({ accountId, displayName, children }: { accountId: string; displayName: string; children: ReactNode }) {
+  const [state, setState] = useState<DemoState>(() => createDemoState(displayName));
   const current = useRef(state);
   const [ready, setReady] = useState(false);
   const [storageWarning, setStorageWarning] = useState("");
 
   useEffect(() => {
-    let initial = createDemoState(todayInManila());
+    let initial = createDemoState(displayName);
     try {
+      clearLegacyDemoRecords(localStorage);
       const stored = accountDemoStorage(localStorage, accountId).read();
       if (stored) {
         const parsed: unknown = JSON.parse(stored);
@@ -41,7 +41,7 @@ export function DemoProvider({ accountId, children }: { accountId: string; child
     current.current = initial;
     setState(initial);
     setReady(true);
-  }, [accountId]);
+  }, [accountId, displayName]);
 
   function update(next: DemoState) {
     current.current = next;
@@ -78,7 +78,7 @@ export function DemoProvider({ accountId, children }: { accountId: string; child
         ? { ...item, messages: [...item.messages, { id: crypto.randomUUID(), body: body.trim(), author: "student", createdAt: new Date().toISOString() }] } : item) });
     },
     updateProfile(profile) { update({ ...current.current, profile }); },
-    reset() { update(createDemoState(todayInManila())); },
+    reset() { update(createDemoState(displayName)); },
   };
 
   return <DemoContext.Provider value={value}>{children}</DemoContext.Provider>;
