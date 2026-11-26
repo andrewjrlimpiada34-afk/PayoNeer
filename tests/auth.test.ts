@@ -6,9 +6,10 @@ import { NextRequest } from "next/server";
 const backend = vi.hoisted(() => ({
   configured: true, signedIn: false, disabled: false, roles: ["student"] as string[],
   login: vi.fn(), signup: vi.fn(), signout: vi.fn(), readiness: vi.fn(), exchange: vi.fn(),
-  getUser: vi.fn(), refreshCookie: false,
+  getUser: vi.fn(), emailExists: vi.fn(), refreshCookie: false,
 }));
 vi.mock("server-only", () => ({}));
+vi.mock("@/lib/server/registration-email", () => ({ registrationEmailExists: backend.emailExists }));
 vi.mock("@/lib/supabase/config", () => ({
   isSupabaseConfigured: () => backend.configured,
   getSupabaseConfig: () => ({ url: "https://project.example.invalid", key: "test-public-key" }),
@@ -47,6 +48,7 @@ beforeEach(() => {
   backend.getUser.mockImplementation(async () => ({ data: { user: backend.signedIn ? { id: "test-id", user_metadata: {} } : null }, error: null }));
   backend.login.mockImplementation(async () => { backend.signedIn = true; return { error: null }; });
   backend.signup.mockResolvedValue({ data: { session: null, user: { id: "test-id" } }, error: null });
+  backend.emailExists.mockResolvedValue(false);
   backend.signout.mockResolvedValue({ error: null }); backend.readiness.mockResolvedValue({ data: true, error: null }); backend.exchange.mockResolvedValue({ error: null });
 });
 
@@ -100,6 +102,30 @@ describe("registration API", () => {
   it("supports projects with confirmation disabled without faking a session", async () => {
     backend.signup.mockResolvedValue({ data: { session: { access_token: "test" } }, error: null });
     expect(await (await register(request("/api/auth/register", valid))).json()).toEqual({ destination: "/", requiresEmailConfirmation: false });
+  });
+  it("rejects an existing email before sending another signup to Auth", async () => {
+    backend.emailExists.mockResolvedValue(true);
+    const response = await register(request("/api/auth/register", { ...valid, email: "  STUDENT@Example.Invalid " }));
+    expect(backend.emailExists).toHaveBeenCalledWith(valid.email);
+    expect(backend.signup).not.toHaveBeenCalled();
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ code: "email_already_registered", error: "Email already registered." });
+  });
+  it.each([
+    { data: {}, error: { code: "user_already_exists" } },
+    { data: {}, error: { code: "email_exists" } },
+    { data: { session: null, user: { identities: [] } }, error: null },
+  ])("handles a provider duplicate after the lookup", async (result) => {
+    backend.signup.mockResolvedValue(result);
+    expect((await register(request("/api/auth/register", valid))).status).toBe(409);
+  });
+  it("uses the configured public origin for the email callback behind a proxy", async () => {
+    vi.stubEnv("PAYONEER_SITE_ORIGIN", "https://college.example");
+    try {
+      const response = await register(request("/api/auth/register", valid, "https://college.example"));
+      expect(response.status).toBe(200);
+      expect(backend.signup.mock.calls[0][0].options.emailRedirectTo).toBe("https://college.example/auth/callback");
+    } finally { vi.unstubAllEnvs(); }
   });
   it("rejects malformed JSON and oversized streamed bodies", async () => {
     expect((await register(new Request("http://localhost:3000/api/auth/register", { method: "POST", headers: { Origin: "http://localhost:3000" }, body: "{" }))).status).toBe(400);

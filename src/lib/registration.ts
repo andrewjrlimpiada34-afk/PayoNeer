@@ -39,7 +39,7 @@ export function validateRegistration(value: unknown): { data: RegistrationInput;
     firstName: (input.firstName as string).trim(), middleName: ((input.middleName ?? "") as string).trim(),
     lastName: (input.lastName as string).trim(), suffix: ((input.suffix ?? "") as string).trim(),
     program: input.program as RegistrationInput["program"], yearLevel: input.yearLevel,
-    email: input.email.trim(), password: input.password, confirmPassword: input.confirmPassword as string,
+    email: input.email.trim().toLowerCase(), password: input.password, confirmPassword: input.confirmPassword as string,
   } };
 }
 

@@ -922,6 +922,17 @@ input[type=range] { accent-color: var(--accent-deep); width: 100%; cursor: point
 .auth-footer { text-align: center; font-size: 10px; color: #a08b74; margin-top: 27px; line-height: 1.8; }
 .auth-footer span { display: block; font-size: 9px; color: #b39e88; margin-top: 5px; }
 .auth-spinner { animation: auth-spin 1s linear infinite; }
+.auth-duplicate { position: fixed; inset: 0; margin: auto; width: min(360px, calc(100% - 32px)); padding: 26px; border: 1px solid #e6dccf; border-radius: 14px; background: #fff; color: #34291e; box-shadow: 0 16px 50px #21180f30; }
+.auth-duplicate h2 { font-size: 22px; line-height: 1.25; }
+.auth-duplicate p { margin-top: 10px; font-size: 14px; line-height: 1.6; color: #69513c; }
+.auth-duplicate::backdrop { background: #21180f66; backdrop-filter: blur(4px); }
+.auth-edit-email { width: 100%; min-height: 44px; margin-top: 6px; color: #914507; background: transparent; font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) {
+  .auth-duplicate[open] { animation: auth-drop-in 180ms ease-out; }
+  .auth-duplicate[open]::backdrop { animation: auth-backdrop-in 180ms ease-out; }
+}
+@keyframes auth-drop-in { from { opacity: 0; transform: translateY(-18px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes auth-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes auth-spin { to { transform: rotate(360deg); } }
 @media (max-width: 600px) {
   .auth-page { padding: calc(28px + env(safe-area-inset-top, 0px)) 20px calc(25px + env(safe-area-inset-bottom, 0px)); background: #fff; }

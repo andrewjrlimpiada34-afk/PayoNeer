@@ -46,7 +46,7 @@ The overview, sample faculty directory, tasks, discussions and sample consultati
 
 ## Backend configuration
 
-Apply the three migrations in order and configure Supabase Auth. The application requires an active account with an assigned role. To enable booking on an existing installation with registration configured, apply the consultation booking migration. [Database setup and verification](supabase/README.md) | [Account setup](docs/AUTH_SETUP.md) | [Administrator provisioning](docs/APPEARANCE_SETUP.md)
+Apply the migrations in order and configure Supabase Auth. Student registration uses a server-only secret key to check for existing accounts. Workspace access requires an active account with an assigned role. [Database setup and verification](supabase/README.md) | [Account setup](docs/AUTH_SETUP.md) | [Administrator provisioning](docs/APPEARANCE_SETUP.md)
 
 ## Source layout
 

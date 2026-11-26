@@ -18,6 +18,10 @@ There is no student greeting, quick search, sidebar, bottom navigation, or shiel
 
 With standard Supabase confirmation emails, signup uses the PKCE callback at `/auth/callback`. Open the link in the browser used to register so its verification cookie is available. Expired/invalid links return to account access. If the project disables email confirmation, a real returned session enters the protected workspace directly.
 
+If a phone opens `localhost:3000` after confirmation, set **Authentication → URL Configuration → Site URL** to the deployed HTTPS origin and add its exact `/auth/callback` under **Redirect URLs**. Set `PAYONEER_SITE_ORIGIN` to the same origin on that host and redeploy. Check that the confirmation email template uses Supabase's verification link (`{{ .ConfirmationURL }}`). For an already-clicked email, try **Log in** on the deployed site first. Supabase may have verified the address before redirecting.
+
+For duplicate-email handling, apply `supabase/migrations/202611270001_registration_email_check.sql` and configure `SUPABASE_SECRET_KEY` in the server environment before deploying this version. Use a Supabase backend secret key. Keep it out of client configuration and Git. Registration checks a normalized email against confirmed and pending accounts after validating the form. The lookup function is restricted to the service role.
+
 ## Registration data
 
 Required: first name, last name, program, integer year level, email and password. Middle name and suffix are optional; blank values are saved as SQL NULL. Email/password remain in Supabase Auth. Full structured student details are stored in `payoneer_student_details`, with own-record read access only.
