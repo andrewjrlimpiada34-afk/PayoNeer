@@ -32,7 +32,7 @@ The registration endpoint validates fields and checks migration readiness before
 - The server workspace layout independently requires an active account with an assigned protected role. An unconfigured backend does not bypass login.
 - Admin layout/API role checks and database/storage policies remain in place.
 - Public account endpoints handle login, registration, confirmation and logout. Existing public published-banner reads remain public.
-- Logging in does not make browser-local sample consultation data into real database bookings. That backend remains a separate milestone.
+- Live booking at `/consultations` requires the third migration. Existing sample consultations stay in the practice workspace. See the [database setup guide](../supabase/README.md).
 
 ## Verification
 

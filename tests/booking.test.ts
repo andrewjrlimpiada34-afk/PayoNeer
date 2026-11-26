@@ -3,6 +3,7 @@ import { addDays, nextWeekday, todayInManila } from "@/lib/dates";
 import { createDemoState } from "@/lib/demo-data";
 import { availableDemoSlots, isDemoState, validateDemoBooking } from "@/services/demo-booking";
 import type { BookingInput } from "@/types/domain";
+import { accountDemoStorage } from "@/services/demo-storage";
 
 const valid: BookingInput = {
   facultyId: "sofia-reyes",
@@ -67,6 +68,22 @@ describe("local demonstration booking rules", () => {
 });
 
 describe("saved demo data", () => {
+  it("isolates two accounts on one browser and leaves unowned legacy records untouched", () => {
+    const records = new Map([["payoneer.demo.v1", "legacy"]]);
+    const storage = {
+      getItem: (key: string) => records.get(key) ?? null,
+      setItem: (key: string, value: string) => { records.set(key, value); },
+    };
+    const alice = accountDemoStorage(storage, "alice");
+    const bob = accountDemoStorage(storage, "bob");
+    expect(alice.read()).toBeNull();
+    const first = createDemoState("2026-11-01");
+    alice.save(first);
+    expect(bob.read()).toBeNull();
+    bob.save(createDemoState("2026-11-20"));
+    expect(JSON.parse(alice.read()!)).toEqual(first);
+    expect(records.get("payoneer.demo.v1")).toBe("legacy");
+  });
   it("accepts the seed and rejects malformed or unknown records", () => {
     const state = createDemoState("2026-10-20");
     expect(isDemoState(state)).toBe(true);

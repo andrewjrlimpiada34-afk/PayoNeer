@@ -1,6 +1,6 @@
 # CEng PayoNeer
 
-A responsive engineering consultation portal for Marinduque State University. Supabase powers account access, profile photos and administrator-managed banners. The student consultation workflow uses browser-local sample data.
+A responsive engineering consultation portal for Marinduque State University. Supabase powers account access, profile photos and administrator-managed banners. Faculty availability, student requests and faculty decisions are stored in Supabase. The dashboard also includes a practice workspace.
 
 ## Run locally
 
@@ -28,7 +28,8 @@ npm start
 - Responsive student workspace with a sidebar, mobile navigation, global faculty search, and sample updates.
 - Dashboard with upcoming sessions, pending requests, tasks, faculty recommendations, and a week calendar.
 - Faculty search/filtering, profile pages, availability explanations, and booking links.
-- Individual request form with input validation, weekday time slots, local participant-conflict checks, and a waitlist path.
+- Live 30-minute faculty slots, private student requests, faculty decisions and database-enforced reservation conflicts at `/consultations`.
+- Practice request form with sample weekday time slots and a waitlist.
 - Consultation list/detail pages, cancellation confirmation, sample discussion messages, and completed-session feedback.
 - Task completion, profile preferences, preparation guides, and resettable browser-local sample state.
 - Black/charcoal navigation with orange active text, neutral icons, warm off-white surfaces, and semantic availability colors.
@@ -37,23 +38,15 @@ npm start
 - Administrator dashboard at `/admin` with publishing history and a carousel studio. Administrators can replace images, reorder and preview slides, save drafts and publish to the student dashboard.
 - Prepared Supabase session/account integration, ownership-protected photo upload, administrator-gated publishing APIs, private storage policies and an additive SQL migration. These require backend setup before live use.
 
-## Demo boundary
+## Live bookings and practice records
 
-**Account access update:** `/sign-in` is a standalone Log in / Sign in (registration) page. Workspace routes now require an active signed-in account with an assigned role, including the local sample screens. See [account setup](docs/AUTH_SETUP.md) and apply the student-registration migration after the appearance migration. The consultation records remain browser-local samples after login.
+Open **My consultations** on desktop or **Appointments** on mobile. Faculty, advisers and professors can publish future 30-minute slots. Students and researchers can choose a time, describe their concern and track the decision. A pending request holds the slot. Approval confirms it and a decline releases it. Participants can use **Refresh bookings** to see another account's changes.
 
-The consultation workspace remains a **student demo behind login**. All sample faculty names, availability, consultations, and academic work are fictional. Sample consultation actions contact no faculty member. Account registration, profile photos and carousel publishing use the configured Supabase backend.
-
-Requests, messages, profile edits, and task changes are stored under `payoneer.demo.v1` in browser local storage. A fresh workspace seeds dates relative to Philippine time at first load. Reset in Settings to refresh them. Browser-local records are device-specific and can be edited or cleared by the browser user. Use sample information only.
-
-Local booking validation assumes 30-minute sample slots and checks this browser's student appointments. It does **not** guarantee cross-user faculty capacity, database concurrency, approval, or permissions. These must move to authorized server/database transactions before real usage.
-
-Profile and banner images use a separate IndexedDB store locally, with independent draft/published snapshots. Photo and carousel changes do not replace consultation/task records. Academic document uploads, live faculty consultation management, recurring schedule editing, reschedule acceptance, PDF exports, group lobbies, thesis tracking, teaching modules and production notifications remain in the phased plan. Browser sample messages do not produce automated faculty replies.
+The overview, sample faculty directory, tasks, discussions and sample consultation details use fictional data. Browser-local practice records use `payoneer.demo.v1:<account-id>`. Earlier records under the shared key have no owner and are left untouched. Practice records stay on the device and should contain sample information only.
 
 ## Backend configuration
 
-Follow [docs/AUTH_SETUP.md](docs/AUTH_SETUP.md) for required account configuration and student registration. [docs/APPEARANCE_SETUP.md](docs/APPEARANCE_SETUP.md) describes the base appearance migration and first-administrator provisioning. The new student-registration migration must be applied separately; the application does not apply migrations automatically.
-
-Never put privileged service credentials in `NEXT_PUBLIC_` variables. The new appearance endpoints verify sessions, active account state, protected role assignments and ownership; SQL/storage policies repeat those boundaries. The broader consultation workflow still needs its own backend schema and transactional services. Adding credentials does not convert existing browser sample records into live academic records.
+Apply the three migrations in order and configure Supabase Auth. The application requires an active account with an assigned role. To enable booking on an existing installation with registration configured, apply the consultation booking migration. [Database setup and verification](supabase/README.md) | [Account setup](docs/AUTH_SETUP.md) | [Administrator provisioning](docs/APPEARANCE_SETUP.md)
 
 ## Source layout
 
@@ -68,12 +61,10 @@ src/features/account/     Sign-in and account/appearance controls
 src/lib/                  Sample data, Philippine-time helpers, Supabase clients
 src/services/             Local booking validation and sample record creation
 src/types/                Shared domain types
-supabase/                 Additive appearance migration and rollback-only access checks
+supabase/                 Account, appearance and booking migrations and access checks
 docs/                     Implementation status and handover notes
 ```
 
 The development/build scripts use Next.js's supported Webpack mode because the native SWC binary could not load in this Windows environment. Next.js can use its WebAssembly compiler fallback in this mode. No remote fonts are required for the application build.
 
-## Next milestone
-
-Verify registration and permissions in a development Supabase project, then connect faculty availability, student requests and faculty approval in one database-backed workflow with transactional conflict protection. Generated banner asset notes are in [docs/ASSET_PROVENANCE.md](docs/ASSET_PROVENANCE.md).
+Default carousel banner assets are documented in the [asset notes](docs/ASSET_PROVENANCE.md).

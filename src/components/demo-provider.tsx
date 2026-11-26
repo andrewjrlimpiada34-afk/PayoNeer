@@ -6,7 +6,7 @@ import { createDemoState } from "@/lib/demo-data";
 import { todayInManila } from "@/lib/dates";
 import { isDemoState, makeDemoConsultation, validateDemoBooking } from "@/services/demo-booking";
 
-const STORAGE_KEY = "payoneer.demo.v1";
+import { accountDemoStorage } from "@/services/demo-storage";
 type DemoContextValue = {
   state: DemoState;
   ready: boolean;
@@ -20,7 +20,7 @@ type DemoContextValue = {
 };
 const DemoContext = createContext<DemoContextValue | null>(null);
 
-export function DemoProvider({ children }: { children: ReactNode }) {
+export function DemoProvider({ accountId, children }: { accountId: string; children: ReactNode }) {
   const [state, setState] = useState<DemoState>(() => createDemoState("2026-10-20"));
   const current = useRef(state);
   const [ready, setReady] = useState(false);
@@ -29,7 +29,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let initial = createDemoState(todayInManila());
     try {
-      const stored = localStorage.getItem(STORAGE_KEY);
+      const stored = accountDemoStorage(localStorage, accountId).read();
       if (stored) {
         const parsed: unknown = JSON.parse(stored);
         if (isDemoState(parsed)) initial = parsed;
@@ -41,13 +41,13 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     current.current = initial;
     setState(initial);
     setReady(true);
-  }, []);
+  }, [accountId]);
 
   function update(next: DemoState) {
     current.current = next;
     setState(next);
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      accountDemoStorage(localStorage, accountId).save(next);
     } catch {
       setStorageWarning("Your browser could not save these changes. They will last for this visit only.");
     }

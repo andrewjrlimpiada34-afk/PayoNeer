@@ -7,6 +7,6 @@ import { requireWorkspaceAccount } from "@/lib/server/workspace-access";
 export const dynamic = "force-dynamic";
 
 export default async function WorkspaceLayout({ children }: { children: ReactNode }) {
-  await requireWorkspaceAccount();
-  return <DemoProvider><AppearanceProvider configured><AppShell>{children}</AppShell></AppearanceProvider></DemoProvider>;
+  const account = await requireWorkspaceAccount();
+  return <DemoProvider key={account.id} accountId={account.id}><AppearanceProvider configured><AppShell>{children}</AppShell></AppearanceProvider></DemoProvider>;
 }

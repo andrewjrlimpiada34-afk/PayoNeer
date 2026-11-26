@@ -798,6 +798,17 @@ input[type=range] { accent-color: var(--accent-deep); width: 100%; cursor: point
 
 /* Compact mobile workspace, inspired by the consultation app reference. */
 .mobile-home-header, .mobile-bottom-nav, .mobile-home { display: none; }
+.live-bookings { display: grid; gap: 20px; max-width: 780px; }
+.live-booking-tools { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.live-bookings form { display: grid; gap: 8px; }
+.live-bookings form .button { justify-self: start; margin-top: 8px; }
+.live-bookings select, .live-bookings input, .live-bookings textarea { width: 100%; min-width: 0; }
+.live-booking-message:empty { display: none; }
+.live-bookings ul { padding-inline-start: 20px; }
+.live-booking-row { padding-block: 16px; border-top: 1px solid var(--border, #e6ded5); }
+.live-booking-row form { display: flex; flex-wrap: wrap; }
+.live-booking-row .live-concern { white-space: pre-wrap; overflow-wrap: anywhere; }
+.live-booking-row h3 { overflow-wrap: anywhere; }
 
 @media (max-width: 600px) {
   body { background: #fff; }

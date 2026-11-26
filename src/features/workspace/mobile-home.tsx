@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { ArrowRight, BookOpen, CalendarDays, CheckCheck, CircuitBoard, Network, NotebookPen } from "lucide-react";
 import { useDemo } from "@/components/demo-provider";
-import { HeroCarousel } from "@/components/hero-carousel";
 import { Avatar, StatusBadge } from "@/components/ui";
 import { faculty } from "@/lib/demo-data";
 import { formatDate, formatTime } from "@/lib/dates";
@@ -20,14 +19,13 @@ export function MobileHome() {
 
   return <div className="mobile-home">
     <h1 className="sr-only">Your consultation workspace</h1>
-    <div className="mobile-home-carousel"><HeroCarousel /></div>
     <section className="mobile-categories" aria-labelledby="mobile-categories-heading">
       <h2 id="mobile-categories-heading">Categories</h2>
       <div className="mobile-category-grid">{categories.map(({ label, query, icon: Icon }) => <Link key={label} href={`/faculty?q=${encodeURIComponent(query)}`}><Icon size={37} strokeWidth={1.25} /><span>{label}</span></Link>)}</div>
       <Link className="mobile-book-button" href="/consultations/new">Book a consultation<ArrowRight size={16} /></Link>
     </section>
     <section className="mobile-recent" aria-labelledby="mobile-recent-heading">
-      <div className="mobile-section-title"><h2 id="mobile-recent-heading">Recent consultations</h2><Link href="/consultations">View all<ArrowRight size={14} /></Link></div>
+      <div className="mobile-section-title"><h2 id="mobile-recent-heading">Recent consultations</h2><Link href="/consultations/samples">View all<ArrowRight size={14} /></Link></div>
       <div className="mobile-recent-list">{recent.length ? recent.map((session) => {
         const person = faculty.find((item) => item.id === session.facultyId);
         if (!person) return null;

@@ -15,7 +15,7 @@ npm run dev
 - Open `/admin/carousel` from the **Carousel studio** sidebar link. With no backend configured, it is explicitly a local preview rather than an authenticated administrator workspace.
 - Add/edit up to 10 slides, replace images, set descriptive alternative text, add an optional button, and adjust image focus. Use drag/drop, arrow buttons, or display-order inputs to reorder.
 - **Save draft** persists edits without changing the overview. **Publish local preview** updates the active slide snapshot shown on this browser's overview. Disabling/deleting every slide results in the fallback hero.
-- Photos, banner images, drafts and published snapshots use IndexedDB, separately from `payoneer.demo.v1`. Existing consultations, tasks and profile preferences are preserved. Saving is atomic and checks a revision to detect stale editor tabs.
+- Photos, banner images, drafts and published snapshots use IndexedDB, separately from the account-specific practice records. Existing consultations, tasks and profile preferences are preserved. Saving is atomic and checks a revision to detect stale editor tabs.
 - Changes survive refresh on this browser/origin. Browser site-data deletion removes them; local publishing does not update other devices.
 
 The carousel changes every six seconds, pauses on hover/focus/touch or manual navigation, provides previous/next and pagination buttons, supports horizontal swipes, and respects reduced motion and background-tab visibility. The play control resumes after manual pause when focus leaves the controls; reduced-motion preferences continue to suppress autoplay.
@@ -39,7 +39,7 @@ on conflict (user_id, role) do nothing;
 ```
 
 6. Sign in at `/sign-in`. The account must have an active `admin` row and must not be disabled. Account metadata and request-body role claims never grant access.
-7. Verify the role/storage integration tests below against the development project before real use. Student demo consultation workflows remain local until their separate backend phase is implemented.
+7. Verify the role/storage integration tests below against the development project before real use. For live bookings, continue with the [booking migration](../supabase/README.md).
 
 Do not change an existing database's unrelated authentication/role model blindly. If an institution already has canonical profiles/roles, map the server account lookup and migration helpers to that model during integration instead of maintaining conflicting role assignments.
 
